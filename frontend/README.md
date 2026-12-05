@@ -33,4 +33,15 @@ npx tsc --noEmit
 npm run build
 ```
 
+## Browser end-to-end tests
+
+Install the Playwright Chromium browser once, then run the browser suite:
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+The suite starts Vite automatically and mocks the backend API, so it does not need a running API, LiveKit project, or Gemini key. It covers the landing and account flows, protected dashboard, profile editing, Discovery and technical interview routes, plans, evaluation, navigation, and voice-call error handling. The voice tests verify the frontend lifecycle and error UI; they do not make a real LiveKit/Gemini call.
+
 The app routes include the public landing and account pages, plus the authenticated dashboard, profile, discovery, interview plan, interview, and evaluation pages. See [BACKEND_NOTES.md](BACKEND_NOTES.md) for API integration details.

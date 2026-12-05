@@ -502,6 +502,7 @@ backend/agent/.pytest_cache/
 .ruff_cache/
 .coverage
 coverage/
+playwright-report/
 htmlcov/
 TestResults/
 test-results/
