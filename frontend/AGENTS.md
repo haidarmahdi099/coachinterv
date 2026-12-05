@@ -1,0 +1,3 @@
+- The landing page is a single route (`src/routes/index.tsx`) with anchor sections. Scroll reveals use the `.reveal` class and `IntersectionObserver`, disabled under `prefers-reduced-motion`.
+- The landing page stays at `/`. The product lives under `/app/*` with the auth guard in `src/routes/app.tsx`; public auth routes are `/login`, `/register`, `/verify-email`, `/forgot-password`, and `/reset-password`.
+- Route API calls through `src/lib/api/` and voice calls through `src/lib/use-voice-call.ts`. Browser code must not call worker-only endpoints.

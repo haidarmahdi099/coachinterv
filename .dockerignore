@@ -1,0 +1,31 @@
+# Keep local configuration and credentials out of build contexts.
+**/.env
+**/.env.*
+
+# Build outputs and local tooling state.
+**/bin
+**/obj
+**/node_modules
+**/.venv
+**/.venv-*
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.git
+**/.vs
+**/.idea
+**/.output
+**/.tanstack
+**/.wrangler
+**/.nitro
+**/.vinxi
+**/dist
+**/coverage
+**/htmlcov
+**/TestResults
+**/test-results
+**/logs
+**/*.log
+**/*.tmp
+**/*.user

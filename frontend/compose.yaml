@@ -1,0 +1,15 @@
+name: coachinterv-frontend
+
+services:
+  frontend:
+    container_name: coachinterv-frontend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      VITE_API_PROXY_TARGET: ${VITE_API_PROXY_TARGET:-http://host.docker.internal:5000}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8080:8080"
+    restart: unless-stopped

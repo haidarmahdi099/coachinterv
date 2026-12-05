@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/backend/src/">
+    <Project Path="backend/src/CoachInterv.API/CoachInterv.API.csproj" />
+    <Project Path="backend/src/CoachInterv.Application/CoachInterv.Application.csproj" />
+    <Project Path="backend/src/CoachInterv.Domain/CoachInterv.Domain.csproj" />
+    <Project Path="backend/src/CoachInterv.Infrastructure/CoachInterv.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/tests/">
+    <Project Path="backend/tests/CoachInterv.Tests/CoachInterv.Tests.csproj" />
+  </Folder>
+</Solution>

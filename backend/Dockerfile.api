@@ -1,0 +1,44 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY . .
+
+RUN dotnet restore backend/src/CoachInterv.API/CoachInterv.API.csproj
+RUN dotnet publish backend/src/CoachInterv.API/CoachInterv.API.csproj \
+    --configuration Release \
+    --no-restore \
+    --output /app/publish \
+    /p:UseAppHost=false
+
+# Build a one-shot EF migration executable for Compose startup.
+RUN dotnet tool install --global dotnet-ef --version 10.0.4
+ENV PATH="${PATH}:/root/.dotnet/tools"
+RUN POSTGRES_HOST=localhost \
+    POSTGRES_PORT=5432 \
+    POSTGRES_DATABASE=coachinterv_build \
+    POSTGRES_USER=postgres \
+    POSTGRES_PASSWORD=build-only-password \
+    BREVO_API_KEY=build-only \
+    BREVO_SENDER_EMAIL=build@example.invalid \
+    JWT_SECRET=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
+    JWT_ISSUER=CoachInterv.Build \
+    JWT_AUDIENCE=CoachInterv.Build \
+    LIVEKIT_URL=wss://example.invalid \
+    LIVEKIT_API_KEY=build-only \
+    LIVEKIT_API_SECRET=build-only \
+    ENABLE_BACKGROUND_SERVICES=false \
+    dotnet ef migrations bundle \
+    --project backend/src/CoachInterv.Infrastructure/CoachInterv.Infrastructure.csproj \
+    --startup-project backend/src/CoachInterv.API/CoachInterv.API.csproj \
+    --context CoachIntervDbContext \
+    --output /app/efbundle
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+COPY --from=build /app/publish ./
+COPY --from=build /app/efbundle ./efbundle
+
+ENV ASPNETCORE_URLS=http://+:5000
+EXPOSE 5000
+
+ENTRYPOINT ["dotnet", "CoachInterv.API.dll"]

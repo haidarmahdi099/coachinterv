@@ -1,0 +1,90 @@
+name: coachinterv-backend
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DATABASE:-coachinterv_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env}
+    volumes:
+      - coachinterv-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile.api
+    entrypoint: ["./efbundle"]
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      ENABLE_BACKGROUND_SERVICES: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    container_name: coachinterv-backend
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile.api
+    env_file:
+      - .env
+    environment:
+      ASPNETCORE_URLS: http://+:5000
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      DISCOVERY_AGENT_BASE_URL: http://agent-api:8000
+    ports:
+      - "5000:5000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  agent-api:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile.agent
+    env_file:
+      - agent/.env
+    environment:
+      BACKEND_API_BASE_URL: http://api:5000
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  voice-worker:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile.agent
+    command: ["python", "-m", "app.voice.worker", "start"]
+    env_file:
+      - agent/.env
+    environment:
+      BACKEND_API_BASE_URL: http://api:5000
+    depends_on:
+      api:
+        condition: service_started
+      agent-api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  coachinterv-postgres-data:
+    name: backend_coachinterv-postgres-data
+    external: true
